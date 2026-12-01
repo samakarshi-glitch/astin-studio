@@ -788,23 +788,22 @@ function warpQuad(it){ // straighten the rug/painting to a flat, top-down rectan
   it.crop=out;it._cut={};it._wb=null;it._rs=null;it.qm={x:M/CW,y:M/CH};
   const kk=W/Math.max(d(q[0],q[1]),d(q[3],q[2]));it.box={x:0,y:0,w:CW/kk,h:CH/kk};
 }
-function quadMask(it){ // the rectangle, plus fringe strands that start at its edge and differ from the floor
-  const c=scaled(it.crop,900),w=c.width,h=c.height,d=ctx2(c).getImageData(0,0,w,h).data,mx=Math.round(it.qm.x*w),my=Math.round(it.qm.y*h);
-  const R=[],G=[],B=[],b=Math.max(2,Math.round(Math.min(mx,my)*.3));
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<b||y<b||x>=w-b||y>=h-b){const p=(y*w+x)*4;R.push(d[p]);G.push(d[p+1]);B.push(d[p+2])}
-  const med=a=>a.sort((p,q)=>p-q)[a.length>>1],br=med(R),bg=med(G),bb=med(B),m=new Float32Array(w*h);
-  const bs=br+bg+bb+1;
-  const diff=(x,y)=>{const p=(y*w+x)*4,r=d[p],g=d[p+1],b2=d[p+2],sm=r+g+b2+1,cd=Math.abs(r/sm-br/bs)+Math.abs(g/sm-bg/bs);
-    if(cd<.035&&sm<bs)return 0; // just a shadow on the floor
-    return clamp((Math.hypot(r-br,g-bg,b2-bb)-30)/24,0,1)};
-  for(let y=my;y<h-my;y++)for(let x=mx;x<w-mx;x++)m[y*w+x]=1;
-  const side=(n,fn)=>{const snap=Float32Array.from(m);let hit=0;for(let i=0;i<n;i++)if(fn(i)>2)hit++;if(hit<n*.35)m.set(snap)}; // keep a side only if strands run along most of it
-  const run=(x,y,dx,dy,max)=>{let k=0;for(;k<max;k++){const v=diff(x,y);if(v<.35)break;m[y*w+x]=v;x+=dx;y+=dy;if(x<0||y<0||x>=w||y>=h)break}return k};
-  const snapAll=()=>Float32Array.from(m);
-  let sv=snapAll(),hit=0;for(let x=mx;x<w-mx;x++)if(run(x,my-1,0,-1,my-b)>2)hit++;if(hit<(w-2*mx)*.25)m.set(sv);
-  sv=snapAll();hit=0;for(let x=mx;x<w-mx;x++)if(run(x,h-my,0,1,my-b)>2)hit++;if(hit<(w-2*mx)*.25)m.set(sv);
-  sv=snapAll();hit=0;for(let y=my;y<h-my;y++)if(run(mx-1,y,-1,0,mx-b)>2)hit++;if(hit<(h-2*my)*.25)m.set(sv);
-  sv=snapAll();hit=0;for(let y=my;y<h-my;y++)if(run(w-mx,y,1,0,mx-b)>2)hit++;if(hit<(h-2*my)*.25)m.set(sv);
+function quadMask(it){ // inner rug always kept; edges follow the real outline against the wall/floor; fringe and wavy edges included
+  const c=scaled(it.crop,1600),w=c.width,h=c.height,d=ctx2(c).getImageData(0,0,w,h).data,mx=Math.round(it.qm.x*w),my=Math.round(it.qm.y*h),W=w-2*mx,H=h-2*my,M=Math.min(mx,my);
+  const R=[],G=[],B=[],bw=Math.max(2,Math.round(M*.3));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<bw||y<bw||x>=w-bw||y>=h-bw){const p=(y*w+x)*4;R.push(d[p]);G.push(d[p+1]);B.push(d[p+2])}
+  const med=a=>a.sort((p,q)=>p-q)[a.length>>1],br=med(R),bg=med(G),bb=med(B),bs=br+bg+bb+1;
+  const fg=i=>{const p=i*4,r=d[p],g=d[p+1],b2=d[p+2],sm=r+g+b2+1,cd=Math.abs(r/sm-br/bs)+Math.abs(g/sm-bg/bs);if(cd<.035&&sm<bs)return 0;return clamp((Math.hypot(r-br,g-bg,b2-bb)-32)/24,0,1)};
+  const band=Math.max(W,H)*.045,m=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,ins=Math.min(x-mx,mx+W-x,y-my,my+H-y);m[i]=ins>band?1:ins<-M*.9?0:fg(i)}
+  // keep only what is connected to the rug's centre
+  const st=new Int32Array(w*h),seen=new Uint8Array(w*h);let sp=0;const c0=(h>>1)*w+(w>>1);st[sp++]=c0;seen[c0]=1;
+  while(sp){const j=st[--sp],x=j%w,y=(j/w)|0;for(const k of [x>0?j-1:-1,x<w-1?j+1:-1,y>0?j-w:-1,y<h-1?j+w:-1])if(k>=0&&!seen[k]&&m[k]>=.5){seen[k]=1;st[sp++]=k}}
+  // fill holes: background is only what can be reached from the border
+  const out=new Uint8Array(w*h);sp=0;for(let x=0;x<w;x++){st[sp++]=x;st[sp++]=(h-1)*w+x}for(let y=0;y<h;y++){st[sp++]=y*w;st[sp++]=y*w+w-1}
+  while(sp){const j=st[--sp];if(out[j]||seen[j])continue;out[j]=1;const x=j%w,y=(j/w)|0;if(x>0)st[sp++]=j-1;if(x<w-1)st[sp++]=j+1;if(y>0)st[sp++]=j-w;if(y<h-1)st[sp++]=j+w}
+  for(let i=0;i<w*h;i++)m[i]=seen[i]?1:out[i]?0:1;
+  boxBlurA(m,w,h,1,1);
   setMask(it,m,w,h);
 }
 function ellCrop(it){const e=it.ell,mx=e.rx*.18,my=e.ry*.35+e.rx*.1;
