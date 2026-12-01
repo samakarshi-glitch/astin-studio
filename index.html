@@ -206,6 +206,7 @@ input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;bord
 .prow small{color:var(--mut);font-size:12px}
 textarea{width:100%;min-height:140px;font:12.5px/1.5 ui-monospace,Menlo,monospace;direction:ltr}
 .warn{color:var(--red)!important}
+input.num{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;background:var(--card);padding:8px 10px;font-size:16px;min-height:44px;width:100%;direction:ltr;text-align:center}
 .lang{border:0;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
 [dir=ltr] .flipx{transform:scaleX(-1)}
 [dir=ltr] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--ink) var(--p),var(--line) var(--p))}
@@ -251,13 +252,13 @@ textarea{width:100%;min-height:140px;font:12.5px/1.5 ui-monospace,Menlo,monospac
 {
 /* ---------- defaults that mirror aassttiinn.ir ---------- */
 const GROUPS=['خانه و دیزاین','پوشیدنی','زیورآلات','زیبایی و مراقبت','خوراکی','آرت مارت'];
-const BASE={w:1440,h:1920,bg:'#eeeeee',fitW:.62,fitH:.66,anchor:'bottom',mB:.12,mT:.1,shType:'cast',shOp:.42,shLen:.22,shAng:28,shBlur:.035,shCont:.55,autoWB:.6,exp:0,con:.04,sat:0,temp:0,tint:0,hi:-.15,sh:.1,sharp:.25,edge:0,soft:.3,sq:true};
+const BASE={w:1440,h:1920,bg:'#eeeeee',fitW:.62,fitH:.66,anchor:'bottom',mB:.12,mT:.1,shType:'cast',shOp:.42,shLen:.22,shAng:28,shBlur:.035,shCont:.55,autoWB:.6,exp:0,con:.04,sat:0,temp:0,tint:0,hi:-.15,sh:.1,sharp:.25,edge:0,soft:.3,sq:true,selMode:'box'};
 const DEF=[
  ['home-object',0,'گلدان، کاسه، شمع و حجم',{fitW:.6,fitH:.64}],
  ['home-furniture',0,'مبل، صندلی، میز و استول',{fitW:.78,fitH:.62,mB:.13,shLen:.18}],
  ['home-mirror',0,'آینه و دیوارکوب',{anchor:'center',fitW:.6,fitH:.66,shType:'drop',shOp:.22,shBlur:.03}],
  ['home-lamp',0,'چراغ آویز',{anchor:'top',mT:0,fitW:.6,fitH:.72,shType:'none'}],
- ['home-rug',0,'فرش، زیرانداز و رانر',{anchor:'center',fitW:.8,fitH:.8,shType:'drop',shOp:.15,shBlur:.02}],
+ ['home-rug',0,'فرش، زیرانداز و رانر',{anchor:'center',fitW:.8,fitH:.8,shType:'drop',shOp:.15,shBlur:.02,selMode:'quad'}],
  ['wear-flat',1,'لباس بدون مدل',{fitW:.72,fitH:.73,mB:.11,shType:'drop',shOp:.14,shBlur:.02}],
  ['wear-model',1,'لباس روی مدل',{fitW:.82,fitH:.83,mB:.08,shLen:.16,shOp:.28}],
  ['wear-bag',1,'کیف',{anchor:'center',fitW:.66,fitH:.74,shType:'drop',shOp:.18}],
@@ -265,8 +266,8 @@ const DEF=[
  ['wear-acc',1,'اکسسوری',{anchor:'center',fitW:.62,fitH:.6,shType:'drop',shOp:.16}],
  ['jewel',2,'زیورآلات',{anchor:'center',fitW:.55,fitH:.46,shType:'drop',shOp:.2,shBlur:.02}],
  ['beauty',3,'زیبایی و مراقبت',{fitW:.5,fitH:.6,mB:.14}],
- ['food',4,'خوراکی',{fitW:.6,fitH:.6,mB:.14}],
- ['art',5,'تابلو و اثر هنری',{anchor:'center',fitW:.72,fitH:.72,shType:'drop',shOp:.2,autoWB:0}]
+ ['food',4,'خوراکی',{fitW:.6,fitH:.6,mB:.14,selMode:'ell'}],
+ ['art',5,'تابلو و اثر هنری',{anchor:'center',fitW:.72,fitH:.72,shType:'drop',shOp:.2,autoWB:0,selMode:'quad'}]
 ].map(([id,g,name,o])=>Object.assign({id,group:GROUPS[g],name},BASE,o));
 const STYLE_KEYS=Object.keys(BASE);
 const DEF_OUT=[
@@ -291,7 +292,7 @@ const ctx2=c=>c.getContext('2d',{willReadFrequently:true});
 
 /* ---------- language (fa / en) ---------- */
 let LANG=(()=>{try{return localStorage.getItem('astin-lang')||'fa'}catch(e){return 'fa'}})();
-const EN={"۱": "1", "۲": "2", "۳": "3", "نوع": "Type", "عکس": "Photo", "نام": "Name", "کیف": "Bags", "لبه": "Edges", "کفش": "Shoes", "وسط": "Center", "کپی": "Duplicate", "طول": "Length", "رنگ": "Colour", "حذف": "Delete", "پشت": "Behind", "کرم": "Cream", "آویز": "Hanging", "شفاف": "transparent", "سایه": "Shadow", "فرمت": "Format", "تمام": "Done", "وضوح": "Sharpness", "گرما": "Warmth", "بدون": "None", "سفید": "White", "نرمی": "Softness", "قرینه": "Mirror", "(کپی)": "(copy)", "آماده": "Ready", "برگشت": "Back", "کیفیت": "Quality", "اندازه": "Size", "خوراکی": "Food", "ویرایش": "Editing", "پررنگی": "Strength", "استوری": "Story", "کپی شد": "Copied", "انصراف": "Cancel", "بخش‌ها": "Sections", "افتاده": "Cast", "اکسسوری": "Accessories", "کنتراست": "Contrast", "کپی متن": "Copy text", "تنظیمات": "Settings", "حذف عکس": "Delete photo", "جهت نور": "Light direction", "روشن‌ها": "Highlights", "تیره‌ها": "Shadows", "نور کلی": "Exposure", "پوشیدنی": "Wearables", "دسته‌ها": "Categories", "جابجایی": "Move", "پشتیبان": "Backup", "صاف کردن": "Straighten", "ذخیره شد": "Saved", "بارگذاری": "Load", "وسط کادر": "Centered", "پس‌زمینه": "Background", "آرت مارت": "Art Mart", "جای‌گیری": "Placement", "آماده شد": "Ready", "بازنشانی": "Reset", "پاک کردن": "Erase", "نام دسته": "Category name", "زیورآلات": "Jewellery", "بنر عریض": "Wide banner", "روی زمین": "On the floor", "زیر پایه": "Under base", "نرمی لبه": "Edge softness", "قاب کامل": "Full frame", "جدا نشده": "Not cut out", "اشباع رنگ": "Saturation", "جمع / باز": "Shrink / grow", "فقط محصول": "Product only", "چپ / راست": "Left / right", "چراغ آویز": "Pendant lights", "بزرگنمایی": "Zoom", "جای محصول": "Position", "عکس نهایی": "Final photo", "نور و رنگ": "Light & colour", "واقعی عکس": "From photo", "ذخیره شد.": "Saved.", "برگرداندن": "Restore", "بدون سایه": "No shadow", "افزودن عکس": "Add photos", "اندازه قلم": "Brush size", "ذخیره فایل": "Save file", "محل ذخیره:": "Saved to:", "در حال کار": "In progress", "طوسی آستین": "Aassttiinn grey", "رنگ دلخواه": "Custom colour", "اصلاح دستی": "Manual fix", "کادر دوباره": "Re-select", "حداکثر پهنا": "Max width", "آماده‌سازی…": "Preparing…", "بارگذاری شد": "Loaded", "سایه‌ی واقعی": "Real shadow", "سفیدی خودکار": "Auto white balance", "لباس روی مدل": "Clothing on model", "زمینه‌ی ساده": "Plain backdrop", "رنگ پس‌زمینه": "Background colour", "پیش‌فرض دسته": "Category default", "انتخاب محصول": "Select the product", "آویز از بالا": "Hanging from top", "بالا / پایین": "Up / down", "خانه و دیزاین": "Home & Design", "سبز / ارغوانی": "Green / magenta", "اندازه‌ی جدید": "New size", "حداکثر ارتفاع": "Max height", "لباس بدون مدل": "Clothing, flat", "سایه زیر پایه": "Under-base shadow", "فاصله از بالا": "Top margin", "پهنا × ارتفاع": "Width × height", "ویرایش اندازه": "Edit size", "سایه‌ی افتاده": "Cast shadow", "استودیو آستین": "Aassttiinn Studio", "ادامه‌ی ویرایش": "Keep editing", "پست اینستاگرام": "Instagram post", "سایه پشت محصول": "Shadow behind", "آماده‌سازی مدل": "Preparing the model", "کادر دور محصول": "Box the product", "فاصله از پایین": "Bottom margin", "متن درست نیست.": "That text isn’t valid.", "زیبایی و مراقبت": "Beauty & Care", "آینه و دیوارکوب": "Mirrors & wall pieces", "تنظیمات دسته‌ها": "Category settings", "روی همین دستگاه": "on this device", "جدا کردن خودکار": "Auto cut-out", "عکس‌های این دسته": "Photos in this category", "تابلو و اثر هنری": "Paintings & artworks", "در حال جدا کردن…": "Cutting out…", "صفحه‌ی محصول سایت": "Site product page", "نگه دار: عکس اصلی": "Hold: original", "اصلاح دستی با قلم": "Fix with brush", "در حال آماده‌سازی…": "Loading…", "ساخت و ذخیره‌ی عکس": "Make & save photo", "برای حذف دوباره بزن": "Tap again to delete", "فرش، زیرانداز و رانر": "Rugs, mats & runners", "اصلاح دستی دور محصول": "Fix the edges by hand", "مربعی صفحه‌ی دسته‌ها": "Square, category page", "گلدان، کاسه، شمع و حجم": "Vases, bowls, candles & objects", "یکی از عکس‌ها باز نشد.": "One of the photos couldn’t be opened.", "برگشت به تنظیمات اولیه": "Back to original settings", "کادر و جدا کردن دوباره": "Re-box and cut out again", "در حال باز کردن عکس‌ها…": "Opening photos…", "مبل، صندلی، میز و استول": "Sofas, chairs, tables & stools", "از عکس شوروم تا عکس سایت": "From showroom snap to site-ready shot", "فقط محصول، بدون پس‌زمینه": "Product only, no background", "کدام اندازه‌ها ساخته شود؟": "Which sizes should be made?", "هنوز عکسی اضافه نکرده‌ای.": "No photos yet.", "کیفیت بالا (چاپ و کاتالوگ)": "High quality (print & catalogue)", "در حال ساخت با کیفیت کامل…": "Rendering at full quality…", "اندازه‌ها و فرمت‌های خروجی": "Output sizes & formats", "جای‌گیری دستی این عکس می‌ماند": "Your manual placement for this photo is kept", "نور روز کنار پنجره، بدون فلاش.": "Daylight by a window, no flash.", "اول حداقل یک اندازه را روشن کن.": "Turn on at least one size first.", "ساخت عکس نشد؛ دوباره امتحان کن.": "Couldn’t make the photo; try again.", "متن را انتخاب کردم؛ خودت کپی کن.": "Text selected; copy it yourself.", "مطمئنی؟ همه‌ی تغییرها پاک می‌شود": "Sure? All changes will be lost", "برای نتیجه‌ی واقعی‌تر موقع عکاسی": "For more realistic results when shooting", "برگرداندن این عکس به پیش‌فرض دسته": "Reset this photo to the category default", "در حال جدا کردن محصول… (چند ثانیه)": "Cutting out the product… (a few seconds)", "دانلود مدل هوش مصنوعی (فقط بار اول)": "Downloading the AI model (first time only)", "روی حساب Claude (روی همه‌ی دستگاه‌هایت)": "your Claude account (all your devices)", "نور و رنگ فقط روی خود محصول اعمال می‌شود.": "Light and colour apply to the product only.", "WebP حجم کمتری دارد و برای سایت مناسب است.": "WebP files are smaller and suit websites.", "از گالری یا دوربین؛ چند عکس با هم هم می‌شود": "From your library or camera; several at once is fine", "ذخیره روی حساب نشد؛ روی همین دستگاه ذخیره شد.": "Couldn’t save to your account; saved on this device.", "در تنظیمات، حداقل یک اندازه‌ی خروجی را روشن کن.": "In Settings, turn on at least one output size.", "PNG بدون هیچ افتی ذخیره می‌شود؛ حجمش بیشتر است.": "PNG is saved with zero loss; files are larger.", "قاب دسته (برای همه‌ی عکس‌های این دسته، اگر پیش‌فرض کنی)": "Category frame (applies to every photo in this category if you make it the default)", "گوشی هم‌ارتفاع محصول باشد و کل محصول با کمی فاصله در کادر.": "Hold the phone level with the product, with the whole product in frame and a little space around it.", "عکس‌های بعدی این دسته با همین سایه، نور، رنگ و قاب شروع می‌شوند": "New photos in this category will start with this shadow, light, colour and frame", "برای ذخیره در گالری، روی عکس انگشت نگه دار و «Save to Photos» را بزن.": "To save to your library, press and hold a photo and tap “Save to Photos”.", "عکس اصلی را بفرست، نه عکس فشرده‌ی واتس‌اپ؛ جزئیات خیلی بیشتر می‌ماند.": "Use the original photo, not a compressed WhatsApp copy; far more detail survives.", "اگر محصول روی مقوا یا دیوار یکدست عکاسی شده، «زمینه‌ی ساده» سریع‌تر است.": "If the product was shot against plain card or a plain wall, “Plain backdrop” is faster.", "ذخیره‌ی فایل در این نما در دسترس نیست؛ عکس‌ها را تک‌تک با نگه داشتن انگشت ذخیره کن.": "File saving isn’t available here; press and hold each photo to save it.", "قسمت‌های کم‌رنگ حذف می‌شوند. اگر تکه‌ای از محصول جا افتاده، با «برگرداندن» رویش بکش.": "Faded areas are removed. If part of the product is missing, paint over it with “Restore”.", "محصول را کمی جلوتر از دیوار و وسایل دیگر بگذار؛ پشت محصول هرچه خلوت‌تر، لبه‌ها تمیزتر.": "Move the product a little away from walls and other things; the emptier the background, the cleaner the edges.", "JPG با کیفیت ۹۵ به بالا با چشم از اصل قابل تشخیص نیست و حجمش کم است. برای شفافیت PNG را انتخاب کن.": "JPG at quality 95+ is visually indistinguishable from the original and small. Choose PNG for transparency.", "هوش مصنوعی روی این دستگاه اجرا نشد. «زمینه‌ی ساده» را امتحان کن یا عکس بدون پس‌زمینه از Photos بده.": "The AI couldn’t run on this device. Try “Plain backdrop”, or give it a cut-out from the Photos app.", "برای هر جای سایت یا شبکه‌های اجتماعی یک اندازه بساز؛ موقع ذخیره، همه‌ی اندازه‌های روشن با هم ساخته می‌شوند.": "Make a size for each place on the site or social media; every size that’s on is made together when you save.", "متن زیر همه‌ی تنظیم‌هاست. کپی‌اش کن و جایی نگه دار؛ برای برگرداندن، متن را اینجا بچسبان و «بارگذاری» را بزن.": "The text below holds all your settings. Copy it somewhere safe; to restore, paste it here and tap “Load”.", "هر اندازه جداگانه و مستقیم از عکس اصلی ساخته می‌شود، نه با کوچک و بزرگ کردن یک عکس دیگر. PNG هیچ افتی ندارد.": "Each size is made separately, straight from the original photo, never by resizing another output. PNG has zero loss.", "در Photos روی محصول انگشت نگه داری و Share بزنی، عکس بدون پس‌زمینه‌ی خود آیفون را هم می‌شود مستقیم اینجا داد.": "In Photos, press and hold the product and tap Share: the iPhone’s own cut-out can be added here directly.", "«واقعی عکس» همان سایه‌ای را برمی‌دارد که موقع عکاسی روی زمین افتاده؛ وقتی کف ساده و یکدست باشد طبیعی‌ترین نتیجه را می‌دهد.": "“From photo” keeps the shadow the product really cast when you shot it; on a plain floor it gives the most natural result.", "گوشه‌های کادر را بکش تا فقط دور خود محصول باشد، با کمی فاصله. تابلو و وسایل پشت را بیرون بگذار؛ هرچه کادر تنگ‌تر، نتیجه دقیق‌تر.": "Drag the corners so the box fits just around the product, with a little space. Leave paintings and things behind it outside; the tighter the box, the cleaner the result.", "دسته را انتخاب کن، عکس را بده، دور محصول کادر بکش. طوسی ‎#EEEEEE‎، اندازه و سایه‌ی هر دسته از روی خود سایت آستین تنظیم شده و همه‌اش دست خودت است.": "Pick a category, add a photo, draw a box around the product. The #EEEEEE grey, sizes and shadows for each category are taken from the Aassttiinn site, and every one of them is yours to change.", "ساده‌ترین راه تغییر هر دسته: یک عکس از همان دسته باز کن، تنظیم‌ها را عوض کن و دکمه‌ی ستاره را بزن. اینجا هم می‌توانی دسته‌ها را کپی، حذف یا اسمشان را عوض کنی.": "The easiest way to change a category: open a photo from it, change the settings and tap the star. Here you can also duplicate, delete or rename categories.", "اندازه‌ی واقعی": "Original size", "بزرگ‌تر از عکس اصلی": "larger than the original photo", "فایل": "files", "ساخت": "Make", "ذخیره": "Save", "دسته": "categories", "زبان": "Language", "برای نصب روی صفحه‌ی اصلی: Share ← Add to Home Screen": "To install: Share → Add to Home Screen", "ذخیره همه": "Save all", "همه را ذخیره کن": "Save all", "ذخیره در گالری": "Save to Photos", "ذخیره چند فایل": "Save files"};
+const EN={"۱": "1", "۲": "2", "۳": "3", "نوع": "Type", "عکس": "Photo", "نام": "Name", "کیف": "Bags", "لبه": "Edges", "کفش": "Shoes", "وسط": "Center", "کپی": "Duplicate", "طول": "Length", "رنگ": "Colour", "حذف": "Delete", "پشت": "Behind", "کرم": "Cream", "آویز": "Hanging", "شفاف": "transparent", "سایه": "Shadow", "فرمت": "Format", "تمام": "Done", "وضوح": "Resolution", "گرما": "Warmth", "بدون": "None", "سفید": "White", "نرمی": "Softness", "قرینه": "Mirror", "(کپی)": "(copy)", "آماده": "Ready", "برگشت": "Back", "کیفیت": "Quality", "اندازه": "Size", "خوراکی": "Food", "ویرایش": "Editing", "پررنگی": "Strength", "استوری": "Story", "کپی شد": "Copied", "انصراف": "Cancel", "بخش‌ها": "Sections", "افتاده": "Cast", "اکسسوری": "Accessories", "کنتراست": "Contrast", "کپی متن": "Copy text", "تنظیمات": "Settings", "حذف عکس": "Delete photo", "جهت نور": "Light direction", "روشن‌ها": "Highlights", "تیره‌ها": "Shadows", "نور کلی": "Exposure", "پوشیدنی": "Wearables", "دسته‌ها": "Categories", "جابجایی": "Move", "پشتیبان": "Backup", "صاف کردن": "Straighten", "ذخیره شد": "Saved", "بارگذاری": "Load", "وسط کادر": "Centered", "پس‌زمینه": "Background", "آرت مارت": "Art Mart", "جای‌گیری": "Placement", "آماده شد": "Ready", "بازنشانی": "Reset", "پاک کردن": "Erase", "نام دسته": "Category name", "زیورآلات": "Jewellery", "بنر عریض": "Wide banner", "روی زمین": "On the floor", "زیر پایه": "Under base", "نرمی لبه": "Edge softness", "قاب کامل": "Full frame", "جدا نشده": "Not cut out", "اشباع رنگ": "Saturation", "جمع / باز": "Shrink / grow", "فقط محصول": "Product only", "چپ / راست": "Left / right", "چراغ آویز": "Pendant lights", "بزرگنمایی": "Zoom", "جای محصول": "Position", "عکس نهایی": "Final photo", "نور و رنگ": "Light & colour", "واقعی عکس": "From photo", "ذخیره شد.": "Saved.", "برگرداندن": "Restore", "بدون سایه": "No shadow", "افزودن عکس": "Add photos", "اندازه قلم": "Brush size", "ذخیره فایل": "Save file", "محل ذخیره:": "Saved to:", "در حال کار": "In progress", "طوسی آستین": "Aassttiinn grey", "رنگ دلخواه": "Custom colour", "اصلاح دستی": "Manual fix", "کادر دوباره": "Re-select", "حداکثر پهنا": "Max width", "آماده‌سازی…": "Preparing…", "بارگذاری شد": "Loaded", "سایه‌ی واقعی": "Real shadow", "سفیدی خودکار": "Auto white balance", "لباس روی مدل": "Clothing on model", "زمینه‌ی ساده": "Plain backdrop", "رنگ پس‌زمینه": "Background colour", "پیش‌فرض دسته": "Category default", "انتخاب محصول": "Select the product", "آویز از بالا": "Hanging from top", "بالا / پایین": "Up / down", "خانه و دیزاین": "Home & Design", "سبز / ارغوانی": "Green / magenta", "اندازه‌ی جدید": "New size", "حداکثر ارتفاع": "Max height", "لباس بدون مدل": "Clothing, flat", "سایه زیر پایه": "Under-base shadow", "فاصله از بالا": "Top margin", "پهنا × ارتفاع": "Width × height", "ویرایش اندازه": "Edit size", "سایه‌ی افتاده": "Cast shadow", "استودیو آستین": "Aassttiinn Studio", "ادامه‌ی ویرایش": "Keep editing", "پست اینستاگرام": "Instagram post", "سایه پشت محصول": "Shadow behind", "آماده‌سازی مدل": "Preparing the model", "کادر دور محصول": "Box the product", "فاصله از پایین": "Bottom margin", "متن درست نیست.": "That text isn’t valid.", "زیبایی و مراقبت": "Beauty & Care", "آینه و دیوارکوب": "Mirrors & wall pieces", "تنظیمات دسته‌ها": "Category settings", "روی همین دستگاه": "on this device", "جدا کردن خودکار": "Auto cut-out", "عکس‌های این دسته": "Photos in this category", "تابلو و اثر هنری": "Paintings & artworks", "در حال جدا کردن…": "Cutting out…", "صفحه‌ی محصول سایت": "Site product page", "نگه دار: عکس اصلی": "Hold: original", "اصلاح دستی با قلم": "Fix with brush", "در حال آماده‌سازی…": "Loading…", "ساخت و ذخیره‌ی عکس": "Make & save photo", "برای حذف دوباره بزن": "Tap again to delete", "فرش، زیرانداز و رانر": "Rugs, mats & runners", "اصلاح دستی دور محصول": "Fix the edges by hand", "مربعی صفحه‌ی دسته‌ها": "Square, category page", "گلدان، کاسه، شمع و حجم": "Vases, bowls, candles & objects", "یکی از عکس‌ها باز نشد.": "One of the photos couldn’t be opened.", "برگشت به تنظیمات اولیه": "Back to original settings", "کادر و جدا کردن دوباره": "Re-box and cut out again", "در حال باز کردن عکس‌ها…": "Opening photos…", "مبل، صندلی، میز و استول": "Sofas, chairs, tables & stools", "از عکس شوروم تا عکس سایت": "From showroom snap to site-ready shot", "فقط محصول، بدون پس‌زمینه": "Product only, no background", "کدام اندازه‌ها ساخته شود؟": "Which sizes should be made?", "هنوز عکسی اضافه نکرده‌ای.": "No photos yet.", "کیفیت بالا (چاپ و کاتالوگ)": "High quality (print & catalogue)", "در حال ساخت با کیفیت کامل…": "Rendering at full quality…", "اندازه‌ها و فرمت‌های خروجی": "Output sizes & formats", "جای‌گیری دستی این عکس می‌ماند": "Your manual placement for this photo is kept", "نور روز کنار پنجره، بدون فلاش.": "Daylight by a window, no flash.", "اول حداقل یک اندازه را روشن کن.": "Turn on at least one size first.", "ساخت عکس نشد؛ دوباره امتحان کن.": "Couldn’t make the photo; try again.", "متن را انتخاب کردم؛ خودت کپی کن.": "Text selected; copy it yourself.", "مطمئنی؟ همه‌ی تغییرها پاک می‌شود": "Sure? All changes will be lost", "برای نتیجه‌ی واقعی‌تر موقع عکاسی": "For more realistic results when shooting", "برگرداندن این عکس به پیش‌فرض دسته": "Reset this photo to the category default", "در حال جدا کردن محصول… (چند ثانیه)": "Cutting out the product… (a few seconds)", "دانلود مدل هوش مصنوعی (فقط بار اول)": "Downloading the AI model (first time only)", "روی حساب Claude (روی همه‌ی دستگاه‌هایت)": "your Claude account (all your devices)", "نور و رنگ فقط روی خود محصول اعمال می‌شود.": "Light and colour apply to the product only.", "WebP حجم کمتری دارد و برای سایت مناسب است.": "WebP files are smaller and suit websites.", "از گالری یا دوربین؛ چند عکس با هم هم می‌شود": "From your library or camera; several at once is fine", "ذخیره روی حساب نشد؛ روی همین دستگاه ذخیره شد.": "Couldn’t save to your account; saved on this device.", "در تنظیمات، حداقل یک اندازه‌ی خروجی را روشن کن.": "In Settings, turn on at least one output size.", "PNG بدون هیچ افتی ذخیره می‌شود؛ حجمش بیشتر است.": "PNG is saved with zero loss; files are larger.", "قاب دسته (برای همه‌ی عکس‌های این دسته، اگر پیش‌فرض کنی)": "Category frame (applies to every photo in this category if you make it the default)", "گوشی هم‌ارتفاع محصول باشد و کل محصول با کمی فاصله در کادر.": "Hold the phone level with the product, with the whole product in frame and a little space around it.", "عکس‌های بعدی این دسته با همین سایه، نور، رنگ و قاب شروع می‌شوند": "New photos in this category will start with this shadow, light, colour and frame", "برای ذخیره در گالری، روی عکس انگشت نگه دار و «Save to Photos» را بزن.": "To save to your library, press and hold a photo and tap “Save to Photos”.", "عکس اصلی را بفرست، نه عکس فشرده‌ی واتس‌اپ؛ جزئیات خیلی بیشتر می‌ماند.": "Use the original photo, not a compressed WhatsApp copy; far more detail survives.", "اگر محصول روی مقوا یا دیوار یکدست عکاسی شده، «زمینه‌ی ساده» سریع‌تر است.": "If the product was shot against plain card or a plain wall, “Plain backdrop” is faster.", "ذخیره‌ی فایل در این نما در دسترس نیست؛ عکس‌ها را تک‌تک با نگه داشتن انگشت ذخیره کن.": "File saving isn’t available here; press and hold each photo to save it.", "قسمت‌های کم‌رنگ حذف می‌شوند. اگر تکه‌ای از محصول جا افتاده، با «برگرداندن» رویش بکش.": "Faded areas are removed. If part of the product is missing, paint over it with “Restore”.", "محصول را کمی جلوتر از دیوار و وسایل دیگر بگذار؛ پشت محصول هرچه خلوت‌تر، لبه‌ها تمیزتر.": "Move the product a little away from walls and other things; the emptier the background, the cleaner the edges.", "JPG با کیفیت ۹۵ به بالا با چشم از اصل قابل تشخیص نیست و حجمش کم است. برای شفافیت PNG را انتخاب کن.": "JPG at quality 95+ is visually indistinguishable from the original and small. Choose PNG for transparency.", "هوش مصنوعی روی این دستگاه اجرا نشد. «زمینه‌ی ساده» را امتحان کن یا عکس بدون پس‌زمینه از Photos بده.": "The AI couldn’t run on this device. Try “Plain backdrop”, or give it a cut-out from the Photos app.", "برای هر جای سایت یا شبکه‌های اجتماعی یک اندازه بساز؛ موقع ذخیره، همه‌ی اندازه‌های روشن با هم ساخته می‌شوند.": "Make a size for each place on the site or social media; every size that’s on is made together when you save.", "متن زیر همه‌ی تنظیم‌هاست. کپی‌اش کن و جایی نگه دار؛ برای برگرداندن، متن را اینجا بچسبان و «بارگذاری» را بزن.": "The text below holds all your settings. Copy it somewhere safe; to restore, paste it here and tap “Load”.", "هر اندازه جداگانه و مستقیم از عکس اصلی ساخته می‌شود، نه با کوچک و بزرگ کردن یک عکس دیگر. PNG هیچ افتی ندارد.": "Each size is made separately, straight from the original photo, never by resizing another output. PNG has zero loss.", "در Photos روی محصول انگشت نگه داری و Share بزنی، عکس بدون پس‌زمینه‌ی خود آیفون را هم می‌شود مستقیم اینجا داد.": "In Photos, press and hold the product and tap Share: the iPhone’s own cut-out can be added here directly.", "«واقعی عکس» همان سایه‌ای را برمی‌دارد که موقع عکاسی روی زمین افتاده؛ وقتی کف ساده و یکدست باشد طبیعی‌ترین نتیجه را می‌دهد.": "“From photo” keeps the shadow the product really cast when you shot it; on a plain floor it gives the most natural result.", "گوشه‌های کادر را بکش تا فقط دور خود محصول باشد، با کمی فاصله. تابلو و وسایل پشت را بیرون بگذار؛ هرچه کادر تنگ‌تر، نتیجه دقیق‌تر.": "Drag the corners so the box fits just around the product, with a little space. Leave paintings and things behind it outside; the tighter the box, the cleaner the result.", "دسته را انتخاب کن، عکس را بده، دور محصول کادر بکش. طوسی ‎#EEEEEE‎، اندازه و سایه‌ی هر دسته از روی خود سایت آستین تنظیم شده و همه‌اش دست خودت است.": "Pick a category, add a photo, draw a box around the product. The #EEEEEE grey, sizes and shadows for each category are taken from the Aassttiinn site, and every one of them is yours to change.", "ساده‌ترین راه تغییر هر دسته: یک عکس از همان دسته باز کن، تنظیم‌ها را عوض کن و دکمه‌ی ستاره را بزن. اینجا هم می‌توانی دسته‌ها را کپی، حذف یا اسمشان را عوض کنی.": "The easiest way to change a category: open a photo from it, change the settings and tap the star. Here you can also duplicate, delete or rename categories.", "اندازه‌ی واقعی": "Original size", "بزرگ‌تر از عکس اصلی": "larger than the original photo", "فایل": "File", "ساخت": "Make", "ذخیره": "Save", "دسته": "categories", "زبان": "Language", "برای نصب روی صفحه‌ی اصلی: Share ← Add to Home Screen": "To install: Share → Add to Home Screen", "ذخیره همه": "Save all", "همه را ذخیره کن": "Save all", "ذخیره در گالری": "Save to Photos", "ذخیره چند فایل": "Save files", "بیضی": "Ellipse", "کادر": "Box", "۴ گوشه": "4 corners", "سانت": "cm", "عرض": "Width", "معمولی": "Standard", "همان اصلی": "Keep original", "قبل / بعد": "Before / after", "بدون تغییر": "Skip", "JPG حداکثر": "JPG max", "PNG بدون افت": "PNG lossless", "جدا کردن بشقاب": "Cut out plate", "بهتر کردن کیفیت": "Enhance quality", "نگه دار و ادامه": "Keep & continue", "صاف کردن و ادامه": "Straighten & continue", "ابعاد واقعی (اختیاری)": "Real size (optional)", "در حال بهتر کردن کیفیت…": "Enhancing quality…", "اندازه‌ی واقعی · PNG شفاف": "Original size · transparent PNG", "JPG با بالاترین کیفیت ممکن.": "JPG at the highest possible quality.", "دانلود مدل کیفیت (فقط بار اول)…": "Downloading the quality model (first time only)…", "ضلع بزرگ هر اندازه ۲۵۶۰ پیکسل می‌شود.": "The long side of each size becomes 2560 px.", "ضلع بزرگ هر اندازه ۳۸۴۰ پیکسل (4K) می‌شود.": "The long side of each size becomes 3840 px (4K).", "این مرحله انجام نشد؛ دوباره امتحان کن.": "That step didn’t work; try again.", "PNG هیچ افتی ندارد؛ حجم فایل‌ها بیشتر است.": "PNG has zero loss; files are larger.", "هر اندازه دقیقاً با ابعاد خودش ساخته می‌شود.": "Each size is made at exactly its own dimensions.", "JPG با کیفیت ۹۵؛ با چشم از اصل قابل تشخیص نیست.": "JPG at quality 95; visually indistinguishable from the original.", "بهتر کردن کیفیت روی این دستگاه انجام نشد؛ «بدون تغییر» را بزن.": "Enhancing didn’t work on this device; tap “Skip”.", "عرض = فاصله‌ی نقطه‌ی ۱ تا ۲ (بالا). اگر خالی بماند، نسبت از روی عکس حساب می‌شود.": "Width = the distance from point 1 to 2 (top). Leave empty to work the ratio out from the photo.", "بیضی را روی لبه‌ی بشقاب یا کاسه بنشان. بشقاب از روی بیضی و غذای رویش با هوش مصنوعی برداشته می‌شود.": "Fit the ellipse to the rim of the plate or bowl. The plate comes from the ellipse, the food on it from the AI.", "فرمت فایل و کیفیت (JPG / PNG، 2K / 4K) را موقع ساخت، بالای همین لیست انتخاب می‌کنی. پس‌زمینه‌ی شفاف همیشه PNG ذخیره می‌شود.": "You choose file type and quality (JPG / PNG, 2K / 4K) above the list when you make the photos. Transparent backgrounds are always saved as PNG.", "هوش مصنوعی جزئیات ریز را «حدس» می‌زند؛ لبه‌ها و بافت تمیزتر می‌شوند، ولی برای واقعی‌ترین نتیجه، عکس اصلی دوربین همیشه بهتر است.": "The AI “guesses” fine detail: edges and texture get cleaner, but for the most realistic result the original camera photo is always better.", "نارنجی یعنی محصول بزرگ‌تر از پیکسل‌های واقعی عکس می‌شود؛ برای کیفیت واقعی در آن اندازه، عکس اصلی دوربین را بده یا «بهتر کردن کیفیت» را بزن.": "Orange means the product is enlarged beyond the photo’s real pixels; for true quality at that size, use the original camera photo or “Enhance quality”.", "چهار نقطه را دقیقاً روی چهار گوشه‌ی فرش یا تابلو بگذار. اپ آن را صاف و از روبه‌رو می‌کند. اگر ریشه دارد، نقطه‌ها را روی گوشه‌ی بافت بگذار؛ ریشه‌ها خودشان اضافه می‌شوند.": "Put the four points exactly on the four corners of the rug or painting. The app straightens it as if seen from straight on. If it has fringe, put the points on the corners of the weave; the fringe is added automatically."};
 const tw=s=>EN[s]||s;
 const PAT=[
  [/^(\d+) عکس$/,m=>`${m[1]} photos`],[/^(\d+) دسته$/,m=>`${m[1]} categories`],
@@ -300,7 +301,9 @@ const PAT=[
  [/^این تنظیمات، پیش‌فرض «(.+)» شود$/,m=>`Make these settings the default for “${tw(m[1])}”`],
  [/^ذخیره شد؛ از این به بعد «(.+)» با همین تنظیمات شروع می‌شود\.$/,m=>`Saved. “${tw(m[1])}” will now start with these settings.`],
  [/^ساخت عکس (\d+) از (\d+)…$/,m=>`Making photo ${m[1]} of ${m[2]}…`],[/^ذخیره نشد: ?(.*)$/,m=>`Couldn’t save ${m[1]}`],
- [/^ذخیره‌ی (\d+) فایل \(zip\)$/,m=>`Save ${m[1]} files (zip)`],[/^ذخیره‌ی (\d+) عکس$/,m=>`Save ${m[1]} photos`],[/^(.+) \(کپی\)$/,m=>`${tw(m[1])} (copy)`]
+ [/^ذخیره‌ی (\d+) فایل \(zip\)$/,m=>`Save ${m[1]} files (zip)`],[/^ذخیره‌ی (\d+) عکس$/,m=>`Save ${m[1]} photos`],[/^(.+) \(کپی\)$/,m=>`${tw(m[1])} (copy)`],
+ [/^این عکس کیفیت پایینی دارد \((\d+)×(\d+)\)\. می\u200cتوانم با هوش مصنوعی (\d+) برابر.*$/,m=>`This photo is low quality (${m[1]}×${m[2]}). I can make it ${m[3]}× larger and sharper with AI, on this phone and free. You’ll see before and after and choose.`],
+ [/^آماده شد: (\d+)×(\d+)\..*$/,m=>`Done: ${m[1]}×${m[2]}. Drag the line to compare before (right) and after (left).`]
 ];
 const SUBS=Object.keys(EN).filter(k=>k.length>3).sort((a,b)=>b.length-a.length);
 const FA_RE=/[؀-ۿ]/;
@@ -321,12 +324,12 @@ applyLang();
 
 
 /* ---------- state + preset storage ---------- */
-let presets=clone(DEF), outputs=clone(DEF_OUT), db=null, dlApi=null, storeNote='روی همین دستگاه';
+let presets=clone(DEF), outputs=clone(DEF_OUT), exp={res:'std',file:'jpg'}, db=null, dlApi=null, storeNote='روی همین دستگاه';
 const S={view:'cats',cat:null,items:[],cur:null,step:'box',panel:'comp'};
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem('astin-presets')||'null');if(j&&Array.isArray(j.presets))presets=fix(j.presets);if(j&&Array.isArray(j.outputs))outputs=j.outputs}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem('astin-presets')||'null');if(j&&Array.isArray(j.presets))presets=fix(j.presets);if(j&&Array.isArray(j.outputs))outputs=j.outputs;if(j&&j.exp)exp=j.exp}catch(e){}}
 function fix(list){return list.map(p=>Object.assign({},BASE,p))}
 async function savePresets(){
-  const body={presets,outputs,updated:Date.now()};
+  const body={presets,outputs,exp,updated:Date.now()};
   try{localStorage.setItem('astin-presets',JSON.stringify(body))}catch(e){}
   if(db){try{await db.doc('config/presets').set(body);return true}catch(e){toast('ذخیره روی حساب نشد؛ روی همین دستگاه ذخیره شد.')}}
   return true;
@@ -339,7 +342,7 @@ loadLocal();
       db=await claude.use('db');
       if(db){
         const snap=await Promise.race([db.doc('config/presets').get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
-        if(snap&&snap.exists&&Array.isArray(snap.data().presets)){presets=fix(clone(snap.data().presets));if(Array.isArray(snap.data().outputs))outputs=clone(snap.data().outputs)}
+        if(snap&&snap.exists&&Array.isArray(snap.data().presets)){presets=fix(clone(snap.data().presets));if(Array.isArray(snap.data().outputs))outputs=clone(snap.data().outputs);if(snap.data().exp)exp=clone(snap.data().exp)}
         storeNote='روی حساب Claude (روی همه‌ی دستگاه‌هایت)';
         if(S.view==='cats'||S.view==='settings')render();
       }
@@ -569,7 +572,9 @@ const IC={
  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
  zip:'<path d="M6 3h9l4 4v14H6z"/><path d="M11 3v2h2v2h-2v2h2v2h-2v2"/>',
- flip:'<path d="M12 3v18"/><path d="M8 7 3 12l5 5zM16 7l5 5-5 5z"/>'
+ flip:'<path d="M12 3v18"/><path d="M8 7 3 12l5 5zM16 7l5 5-5 5z"/>',
+ grid4:'<path d="M5 6l14-2 1 15-15 1z"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="4" r="1.6"/><circle cx="20" cy="19" r="1.6"/><circle cx="5" cy="20" r="1.6"/>',
+ ellipse:'<ellipse cx="12" cy="12" rx="9.5" ry="6"/><ellipse cx="12" cy="12" rx="5" ry="2.8"/>'
 };
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 const LIT='<defs><linearGradient id="lit" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><radialGradient id="gsh"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';
@@ -652,7 +657,7 @@ $('#fileIn').onchange=async e=>{
   let first=null;
   for(const f of files){
     try{
-      const im=await loadImg(f),src=fitCanvas(im,3000);URL.revokeObjectURL(im.src);
+      const im=await loadImg(f),src=fitCanvas(im,4096);URL.revokeObjectURL(im.src);
       const it={id:uid++,pid:p.id,name:f.name,src,s:clone(p),t:{scale:1,offX:0,offY:0,rot:0,flip:false},ver:0,undo:[],step:'box',thumb:scaled(src,240).toDataURL('image/jpeg',.7)};
       delete it.s.id;delete it.s.name;delete it.s.group;
       const m=Math.round(Math.min(src.width,src.height)*.04);it.box={x:m,y:m,w:src.width-2*m,h:src.height-2*m};
@@ -669,7 +674,7 @@ $('#fileIn').onchange=async e=>{
   if(files.length===1&&first)openItem(first.id);else render();
   if(!ortSess)getModel().catch(()=>{});
 };
-function makeCrop(it){const b=it.box,k=Math.min(1,2400/Math.max(b.w,b.h)),c=mk(b.w*k,b.h*k),x=ctx2(c);x.imageSmoothingQuality='high';x.drawImage(it.src,b.x,b.y,b.w,b.h,0,0,c.width,c.height);it.crop=c;it._cut={};it._wb=null;it._rs=null}
+function makeCrop(it){const b=it.box,k=Math.min(1,3200/Math.max(b.w,b.h)),c=mk(b.w*k,b.h*k),x=ctx2(c);x.imageSmoothingQuality='high';x.drawImage(it.src,b.x,b.y,b.w,b.h,0,0,c.width,c.height);it.crop=c;it._cut={};it._wb=null;it._rs=null}
 function openItem(id){S.cur=S.items.find(i=>i.id===id);S.view='ed';S.panel='comp';render();scrollTo(0,0)}
 
 /* ---------- editor ---------- */
@@ -689,21 +694,7 @@ function sheet(html){$('#sheetBox').innerHTML='<div class="grab"></div>'+html;$(
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
 function vEd(){
   const it=S.cur;if(!it){S.view='cats';return render()}const p=P(it.pid);
-  if(it.step==='box'||!it.mask){
-    topBar('انتخاب محصول',()=>go('cat'),`<button class="ib" id="delIt" aria-label="حذف عکس">${ic('trash')}</button>`);
-    V.innerHTML=`<div class="ed"><div class="stage" id="stage"><canvas id="bxCv"></canvas><div class="busy" id="busy"><div><div class="spin"></div><div id="busyT">…</div><div class="bar"><i id="busyB"></i></div></div></div></div>
-    <div><div class="hint">${ic('move')}<span>گوشه‌های کادر را بکش تا فقط دور خود محصول باشد، با کمی فاصله. تابلو و وسایل پشت را بیرون بگذار؛ هرچه کادر تنگ‌تر، نتیجه دقیق‌تر.</span></div>
-    <div class="hint" style="margin-top:10px">${ic('plain')}<span>اگر محصول روی مقوا یا دیوار یکدست عکاسی شده، «زمینه‌ی ساده» سریع‌تر است.</span></div></div></div>
-    <div class="fab"><button class="btn" id="goSimple" style="max-width:150px;flex:none;white-space:nowrap">${ic('plain')}زمینه‌ی ساده</button><button class="btn pri" id="goAI">${ic('magic')}جدا کردن خودکار</button></div>`;
-    boxEditor(it);
-    const busy=(on,t,f)=>{$('#busy').classList.toggle('on',on);if(t)$('#busyT').textContent=t;if(f!=null)$('#busyB').style.width=Math.round(f*100)+'%'};
-    const lock=v=>{$('#goAI').disabled=v;$('#goSimple').disabled=v};
-    $('#goAI').onclick=async()=>{lock(true);makeCrop(it);busy(true,'آماده‌سازی…',.02);await nextFrame();
-      try{await segAI(it,(f,t)=>busy(true,t,f));busy(false);render()}catch(e){busy(false);lock(false);toast('هوش مصنوعی روی این دستگاه اجرا نشد. «زمینه‌ی ساده» را امتحان کن یا عکس بدون پس‌زمینه از Photos بده.',6000)}};
-    $('#goSimple').onclick=async()=>{lock(true);makeCrop(it);busy(true,'در حال جدا کردن…',.5);await nextFrame();segSimple(it);busy(false);render()};
-    $('#delIt').onclick=()=>{const b=$('#delIt');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.classList.add('warn');toast('برای حذف دوباره بزن');return}S.items=S.items.filter(i=>i!==it);go('cat')};
-    return;
-  }
+  if(it.step!=='edit'||!it.mask)return vSel(it);
   const s=it.s;
   topBar(p.name,()=>go('cat'),`<button class="ib" id="reBox" aria-label="کادر دوباره">${ic('magic')}</button>`);
   V.innerHTML=`<div class="ed"><div><div class="stage"><canvas id="pv"></canvas><button class="cmp" id="cmp">${ic('eye')}نگه دار: عکس اصلی</button></div>${pvBar()}</div><div>
@@ -749,28 +740,187 @@ let raf=0;function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFram
 function drawPv(){const it=S.cur,cv=$('#pv');if(!cv||!it||!it.mask)return;const o=outputs.find(q=>q.id===S.pvT&&q.mode==='frame')||{w:it.s.w,h:it.s.h},W=Math.min(900,o.w),H=Math.round(W*o.h/o.w);
   try{const c=compose(it,W,H,'pv');cv.width=W;cv.height=H;ctx2(cv).drawImage(c,0,0)}catch(e){console.error(e)}}
 
-/* box selection */
-function boxEditor(it){
+/* ---------- selection: box / 4 corners / ellipse ---------- */
+const MODES=[['box','کادر','move'],['quad','۴ گوشه','grid4'],['ell','بیضی','ellipse']];
+function initSel(it){
+  const W=it.src.width,H=it.src.height,m=Math.round(Math.min(W,H)*.04);
+  if(!it.box)it.box={x:m,y:m,w:W-2*m,h:H-2*m};
+  if(!it.quad){const a=Math.min(W,H)*.2;it.quad=[[a,a],[W-a,a],[W-a,H-a],[a,H-a]]}
+  if(!it.ell)it.ell={cx:W/2,cy:H/2,rx:W*.3,ry:H*.18};
+  if(!it.mode)it.mode=it.s.selMode||'box';
+}
+function rectAspect(q,u0,v0){ // true width/height of a rectangle seen in perspective (Zhang & He)
+  const P=p=>[p[0],p[1],1],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const m1=P(q[0]),m2=P(q[1]),m3=P(q[3]),m4=P(q[2]),c14=cr(m1,m4);
+  const k2=dt(c14,m3)/dt(cr(m2,m4),m3),k3=dt(c14,m2)/dt(cr(m3,m4),m2);
+  const n2=m2.map((v,i)=>k2*v-m1[i]),n3=m3.map((v,i)=>k3*v-m1[i]);
+  let r;
+  if(Math.abs(n2[2])>1e-6&&Math.abs(n3[2])>1e-6){
+    const f2=-((n2[0]*n3[0]-(n2[0]*n3[2]+n2[2]*n3[0])*u0+n2[2]*n3[2]*u0*u0)+(n2[1]*n3[1]-(n2[1]*n3[2]+n2[2]*n3[1])*v0+n2[2]*n3[2]*v0*v0))/(n2[2]*n3[2]);
+    if(f2>0){const q2=(n)=>{const x=n[0]-u0*n[2],y=n[1]-v0*n[2];return (x*x+y*y)/f2+n[2]*n[2]};r=Math.sqrt(q2(n2)/q2(n3))}}
+  if(!r||!isFinite(r))r=Math.sqrt((n2[0]**2+n2[1]**2)/(n3[0]**2+n3[1]**2));
+  return isFinite(r)&&r>0.05&&r<20?r:0}
+function solveH(from,to){ // homography H with to = H(from); 4 point pairs
+  const A=[],b=[];
+  for(let i=0;i<4;i++){const[x,y]=from[i],[u,v]=to[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+    for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+  return b.map((v,i)=>v/A[i][i]);
+}
+function warpQuad(it){ // straighten the rug/painting to a flat, top-down rectangle
+  const q=it.quad,d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let W=Math.max(d(q[0],q[1]),d(q[3],q[2])),H=Math.max(d(q[0],q[3]),d(q[1],q[2]));
+  if(it.dims&&it.dims.w>0&&it.dims.h>0)H=W*it.dims.h/it.dims.w;else{const a=rectAspect(q,it.src.width/2,it.src.height/2);if(a){if(W/H>a)W=H*a;else H=W/a;const s=Math.max(d(q[0],q[1]),d(q[3],q[2]))/W;if(s>1){W*=s;H*=s}}}
+  const k=Math.min(1,3000/Math.max(W,H));W=Math.round(W*k);H=Math.round(H*k);
+  const M=Math.round(Math.max(W,H)*.05),CW=W+2*M,CH=H+2*M;
+  const h=solveH([[M,M],[M+W,M],[M+W,M+H],[M,M+H]],q);
+  const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),pad=M*2;
+  const sx0=Math.max(0,Math.floor(Math.min(...xs)-pad)),sy0=Math.max(0,Math.floor(Math.min(...ys)-pad)),sx1=Math.min(it.src.width,Math.ceil(Math.max(...xs)+pad)),sy1=Math.min(it.src.height,Math.ceil(Math.max(...ys)+pad));
+  const sw=sx1-sx0,sh=sy1-sy0,sd=ctx2(it.src).getImageData(sx0,sy0,sw,sh).data;
+  const out=mk(CW,CH),ox=ctx2(out),im=ox.createImageData(CW,CH),o=im.data;
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){
+    const z=h[6]*x+h[7]*y+1,u=(h[0]*x+h[1]*y+h[2])/z-sx0,v=(h[3]*x+h[4]*y+h[5])/z-sy0,p=(y*CW+x)*4;
+    if(u<0||v<0||u>=sw-1||v>=sh-1){o[p]=o[p+1]=o[p+2]=238;o[p+3]=255;continue}
+    const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i=(y0*sw+x0)*4,j=i+sw*4;
+    for(let c=0;c<3;c++)o[p+c]=(sd[i+c]*(1-fx)+sd[i+4+c]*fx)*(1-fy)+(sd[j+c]*(1-fx)+sd[j+4+c]*fx)*fy;
+    o[p+3]=255}
+  ox.putImageData(im,0,0);
+  it.crop=out;it._cut={};it._wb=null;it._rs=null;it.qm={x:M/CW,y:M/CH};
+  const kk=W/Math.max(d(q[0],q[1]),d(q[3],q[2]));it.box={x:0,y:0,w:CW/kk,h:CH/kk};
+}
+function quadMask(it){ // the rectangle, plus fringe strands that start at its edge and differ from the floor
+  const c=scaled(it.crop,900),w=c.width,h=c.height,d=ctx2(c).getImageData(0,0,w,h).data,mx=Math.round(it.qm.x*w),my=Math.round(it.qm.y*h);
+  const R=[],G=[],B=[],b=Math.max(2,Math.round(Math.min(mx,my)*.3));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<b||y<b||x>=w-b||y>=h-b){const p=(y*w+x)*4;R.push(d[p]);G.push(d[p+1]);B.push(d[p+2])}
+  const med=a=>a.sort((p,q)=>p-q)[a.length>>1],br=med(R),bg=med(G),bb=med(B),m=new Float32Array(w*h);
+  const bs=br+bg+bb+1;
+  const diff=(x,y)=>{const p=(y*w+x)*4,r=d[p],g=d[p+1],b2=d[p+2],sm=r+g+b2+1,cd=Math.abs(r/sm-br/bs)+Math.abs(g/sm-bg/bs);
+    if(cd<.035&&sm<bs)return 0; // just a shadow on the floor
+    return clamp((Math.hypot(r-br,g-bg,b2-bb)-30)/24,0,1)};
+  for(let y=my;y<h-my;y++)for(let x=mx;x<w-mx;x++)m[y*w+x]=1;
+  const side=(n,fn)=>{const snap=Float32Array.from(m);let hit=0;for(let i=0;i<n;i++)if(fn(i)>2)hit++;if(hit<n*.35)m.set(snap)}; // keep a side only if strands run along most of it
+  const run=(x,y,dx,dy,max)=>{let k=0;for(;k<max;k++){const v=diff(x,y);if(v<.35)break;m[y*w+x]=v;x+=dx;y+=dy;if(x<0||y<0||x>=w||y>=h)break}return k};
+  const snapAll=()=>Float32Array.from(m);
+  let sv=snapAll(),hit=0;for(let x=mx;x<w-mx;x++)if(run(x,my-1,0,-1,my-b)>2)hit++;if(hit<(w-2*mx)*.25)m.set(sv);
+  sv=snapAll();hit=0;for(let x=mx;x<w-mx;x++)if(run(x,h-my,0,1,my-b)>2)hit++;if(hit<(w-2*mx)*.25)m.set(sv);
+  sv=snapAll();hit=0;for(let y=my;y<h-my;y++)if(run(mx-1,y,-1,0,mx-b)>2)hit++;if(hit<(h-2*my)*.25)m.set(sv);
+  sv=snapAll();hit=0;for(let y=my;y<h-my;y++)if(run(w-mx,y,1,0,mx-b)>2)hit++;if(hit<(h-2*my)*.25)m.set(sv);
+  setMask(it,m,w,h);
+}
+function ellCrop(it){const e=it.ell,mx=e.rx*.18,my=e.ry*.35+e.rx*.1;
+  it.box={x:Math.max(0,Math.round(e.cx-e.rx-mx)),y:Math.max(0,Math.round(e.cy-e.ry-my*1.6)),w:0,h:0};
+  it.box.w=Math.min(it.src.width,Math.round(e.cx+e.rx+mx))-it.box.x;it.box.h=Math.min(it.src.height,Math.round(e.cy+e.ry+my))-it.box.y;makeCrop(it)}
+function ellUnion(it){ // plate = drawn ellipse, plus whatever the AI found on it
+  const e=it.ell,k=it.crop.width/it.box.w,x=ctx2(it.mask);x.fillStyle='#fff';x.beginPath();
+  x.ellipse((e.cx-it.box.x)*k,(e.cy-it.box.y)*k,e.rx*k,e.ry*k,0,0,Math.PI*2);x.fill();it.ver++}
+
+/* ---------- quality enhance (ESRGAN, on device) ---------- */
+const upM={};
+async function getUp(f){if(upM[f])return upM[f];
+  if(!window.tf)await loadScript('up/tf.min.js');
+  try{await tf.setBackend('webgl')}catch(e){await tf.setBackend('cpu')}await tf.ready();
+  const j=await (await fetch(`up/x${f}/model.json`)).json(),t=await (await fetch(`up/x${f}/weights.txt`)).text();
+  const b=Uint8Array.fromBase64?Uint8Array.fromBase64(t):Uint8Array.from(atob(t),ch=>ch.charCodeAt(0));
+  return upM[f]=await tf.loadLayersModel(tf.io.fromMemory({modelTopology:j.modelTopology,weightSpecs:j.weightsManifest[0].weights,weightData:b.buffer}))}
+async function upscaleCanvas(c,f,onProg){
+  const m=await getUp(f),T=tf.getBackend()==='webgl'?192:96,P=10,W=c.width,H=c.height,out=mk(W*f,H*f),ox=ctx2(out),tiles=[];
+  for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T)tiles.push([x,y]);
+  for(let i=0;i<tiles.length;i++){const[x,y]=tiles[i],x0=Math.max(0,x-P),y0=Math.max(0,y-P),x1=Math.min(W,x+T+P),y1=Math.min(H,y+T+P),tc=mk(x1-x0,y1-y0);
+    ctx2(tc).drawImage(c,x0,y0,x1-x0,y1-y0,0,0,tc.width,tc.height);
+    const r=tf.tidy(()=>m.predict(tf.browser.fromPixels(tc).toFloat().expandDims(0)).squeeze().clipByValue(0,255).cast('int32'));
+    const oc=mk(tc.width*f,tc.height*f);await tf.browser.toPixels(r,oc);r.dispose();
+    const iw=Math.min(T,W-x),ih=Math.min(T,H-y);ox.drawImage(oc,(x-x0)*f,(y-y0)*f,iw*f,ih*f,x*f,y*f,iw*f,ih*f);oc.width=tc.width=0;
+    onProg&&onProg((i+1)/tiles.length);await nextFrame()}
+  return out}
+const enhFactor=c=>{const L=Math.max(c.width,c.height);return L>=1500?0:L*4<=3200&&L<800?4:L*2<=3400?2:0};
+
+/* ---------- selection screen ---------- */
+function vSel(it){
+  initSel(it);const p=P(it.pid);
+  topBar('انتخاب محصول',()=>go('cat'),`<button class="ib" id="delIt" aria-label="حذف عکس">${ic('trash')}</button>`);
+  if(it.step==='enh')return vEnh(it);
+  const hint={box:'گوشه‌های کادر را بکش تا فقط دور خود محصول باشد، با کمی فاصله. تابلو و وسایل پشت را بیرون بگذار؛ هرچه کادر تنگ‌تر، نتیجه دقیق‌تر.',
+    quad:'چهار نقطه را دقیقاً روی چهار گوشه‌ی فرش یا تابلو بگذار. اپ آن را صاف و از روبه‌رو می‌کند. اگر ریشه دارد، نقطه‌ها را روی گوشه‌ی بافت بگذار؛ ریشه‌ها خودشان اضافه می‌شوند.',
+    ell:'بیضی را روی لبه‌ی بشقاب یا کاسه بنشان. بشقاب از روی بیضی و غذای رویش با هوش مصنوعی برداشته می‌شود.'}[it.mode];
+  const acts={box:`<button class="btn" id="goSimple" style="max-width:150px;flex:none;white-space:nowrap">${ic('plain')}زمینه‌ی ساده</button><button class="btn pri" id="goAI">${ic('magic')}جدا کردن خودکار</button>`,
+    quad:`<button class="btn pri" id="goQuad">${ic('magic')}صاف کردن و ادامه</button>`,ell:`<button class="btn pri" id="goEll">${ic('magic')}جدا کردن بشقاب</button>`}[it.mode];
+  V.innerHTML=`<div class="ed"><div class="stage" id="stage"><canvas id="bxCv"></canvas><div class="busy" id="busy"><div><div class="spin"></div><div id="busyT">…</div><div class="bar"><i id="busyB"></i></div></div></div></div>
+   <div><div class="dock" style="margin-bottom:10px">${MODES.map(([k,l,i])=>`<button class="tool ${it.mode===k?'on':''}" data-md="${k}">${ic(i)}${l}</button>`).join('')}</div>
+   <div class="hint">${ic('bulb')}<span>${hint}</span></div>
+   ${it.mode==='quad'?`<div class="panel"><div class="field"><span>ابعاد واقعی (اختیاری)</span><div class="two" style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center"><input type="number" id="dW" inputmode="decimal" placeholder="عرض" value="${it.dims?it.dims.w:''}" class="num"><span>×</span><input type="number" id="dH" inputmode="decimal" placeholder="طول" value="${it.dims?it.dims.h:''}" class="num"><small>سانت</small></div></div><div class="sub">عرض = فاصله‌ی نقطه‌ی ۱ تا ۲ (بالا). اگر خالی بماند، نسبت از روی عکس حساب می‌شود.</div></div>`:''}
+   ${it.mode==='box'?`<div class="hint" style="margin-top:10px">${ic('plain')}<span>اگر محصول روی مقوا یا دیوار یکدست عکاسی شده، «زمینه‌ی ساده» سریع‌تر است.</span></div>`:''}</div></div>
+   <div class="fab">${acts}</div>`;
+  selEditor(it);
+  V.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{it.mode=b.dataset.md;vSel(it)});
+  const busy=(on,t,f)=>{$('#busy').classList.toggle('on',on);if(t)$('#busyT').textContent=t;if(f!=null)$('#busyB').style.width=Math.round(f*100)+'%'};
+  const start=async(kind)=>{it.noEnh=false;V.querySelectorAll('.fab .btn').forEach(b=>b.disabled=true);busy(true,'آماده‌سازی…',.05);await nextFrame();
+    try{if(kind==='quad'){const w=+($('#dW')||{}).value,h=+($('#dH')||{}).value;it.dims=w>0&&h>0?{w,h}:null;warpQuad(it)}else if(kind==='ell')ellCrop(it);else makeCrop(it);
+      it.pend=kind;it.orig=null;busy(false);if(enhFactor(it.crop)&&!it.noEnh){it.step='enh';return vSel(it)}await runCut(it)}
+    catch(e){console.error(e);busy(false);V.querySelectorAll('.fab .btn').forEach(b=>b.disabled=false);toast('این مرحله انجام نشد؛ دوباره امتحان کن.')}};
+  const g=id=>$('#'+id);if(g('goAI'))g('goAI').onclick=()=>start('ai');if(g('goSimple'))g('goSimple').onclick=()=>start('simple');if(g('goQuad'))g('goQuad').onclick=()=>start('quad');if(g('goEll'))g('goEll').onclick=()=>start('ell');
+  $('#delIt').onclick=()=>{const b=$('#delIt');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.classList.add('warn');toast('برای حذف دوباره بزن');return}S.items=S.items.filter(i=>i!==it);go('cat')};
+}
+async function runCut(it){
+  const st=$('#stage');if(st&&!$('#busy'))st.insertAdjacentHTML('beforeend','<div class="busy" id="busy"><div><div class="spin"></div><div id="busyT">…</div><div class="bar"><i id="busyB"></i></div></div></div>');
+  const busy=(on,t,f)=>{const b=$('#busy');if(!b)return;b.classList.toggle('on',on);if(t)$('#busyT').textContent=t;if(f!=null)$('#busyB').style.width=Math.round(f*100)+'%'};
+  const k=it.pend;busy(true,'در حال جدا کردن…',.3);await nextFrame();
+  try{
+    if(k==='quad')quadMask(it);
+    else if(k==='simple')segSimple(it);
+    else{await segAI(it,(f,t)=>busy(true,t,f));if(k==='ell')ellUnion(it)}
+    if(k==='quad'||k==='ell'){it.s.autoWB=0}
+    busy(false);it.step='edit';render()
+  }catch(e){console.error(e);busy(false);it.step='box';toast('هوش مصنوعی روی این دستگاه اجرا نشد. «زمینه‌ی ساده» را امتحان کن یا عکس بدون پس‌زمینه از Photos بده.',6000);vSel(it)}
+}
+function vEnh(it){
+  const f=enhFactor(it.crop),c=it.crop;
+  V.innerHTML=`<div class="ed"><div class="stage" id="stage"><canvas id="enCv"></canvas><input type="range" id="wipe" min="0" max="100" value="50" aria-label="قبل / بعد" style="position:absolute;left:12px;right:12px;bottom:10px;width:calc(100% - 24px);display:none"><div class="busy" id="busy"><div><div class="spin"></div><div id="busyT">…</div><div class="bar"><i id="busyB"></i></div></div></div></div>
+   <div><div class="hint">${ic('sun')}<span id="enT">این عکس کیفیت پایینی دارد (${c.width}×${c.height}). می‌توانم با هوش مصنوعی ${f} برابر بزرگ‌تر و شفاف‌ترش کنم؛ روی خود گوشی و رایگان. بعد قبل و بعد را می‌بینی و خودت انتخاب می‌کنی.</span></div>
+   <div class="sub" style="margin:10px 4px">هوش مصنوعی جزئیات ریز را «حدس» می‌زند؛ لبه‌ها و بافت تمیزتر می‌شوند، ولی برای واقعی‌ترین نتیجه، عکس اصلی دوربین همیشه بهتر است.</div></div></div>
+   <div class="fab" id="enA"><button class="btn" id="enSkip" style="max-width:150px;flex:none">بدون تغییر</button><button class="btn pri" id="enGo">${ic('sun')}بهتر کردن کیفیت</button></div>`;
+  const cv=$('#enCv'),D=Math.min(1000,Math.max(c.width,c.height)*2),kk=D/Math.max(c.width,c.height);cv.width=Math.round(c.width*kk);cv.height=Math.round(c.height*kk);const x=ctx2(cv);
+  const show=(a,b,t)=>{x.imageSmoothingEnabled=false;x.drawImage(a,0,0,cv.width,cv.height);if(b){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const w=Math.round(cv.width*t);x.drawImage(b,0,0,b.width*w/cv.width,b.height,0,0,w,cv.height);x.fillStyle='#fff';x.fillRect(w-1,0,2,cv.height)}};
+  show(c);
+  const busy=(on,t,fr)=>{$('#busy').classList.toggle('on',on);if(t)$('#busyT').textContent=t;if(fr!=null)$('#busyB').style.width=Math.round(fr*100)+'%'};
+  $('#enSkip').onclick=()=>{it.noEnh=true;it.step='box';runCut(it)};
+  $('#enGo').onclick=async()=>{V.querySelectorAll('#enA .btn').forEach(b=>b.disabled=true);busy(true,'دانلود مدل کیفیت (فقط بار اول)…',.02);
+    try{await getUp(f);const up=await upscaleCanvas(c,f,p=>busy(true,'در حال بهتر کردن کیفیت…',p));busy(false);
+      const w=$('#wipe');w.style.display='';const draw=()=>show(c,up,w.value/100);w.oninput=draw;draw();
+      $('#enT').textContent=`آماده شد: ${up.width}×${up.height}. خط را بکش تا قبل (سمت راست) و بعد (سمت چپ) را مقایسه کنی.`;
+      $('#enA').innerHTML=`<button class="btn" id="enNo" style="max-width:150px;flex:none">همان اصلی</button><button class="btn pri" id="enYes">${ic('magic')}نگه دار و ادامه</button>`;
+      $('#enNo').onclick=()=>{it.noEnh=true;runCut(it)};
+      $('#enYes').onclick=()=>{const kq=up.width/c.width;it.box={x:it.box.x,y:it.box.y,w:it.box.w,h:it.box.h};it.enh=kq;it.crop=up;it._cut={};it._wb=null;it._rs=null;it.noEnh=true;runCut(it)};
+    }catch(e){console.error(e);busy(false);V.querySelectorAll('#enA .btn').forEach(b=>b.disabled=false);toast('بهتر کردن کیفیت روی این دستگاه انجام نشد؛ «بدون تغییر» را بزن.',5000)}};
+}
+
+/* drag editor for the three selection shapes, with a magnifier */
+function selEditor(it){
   const cv=$('#bxCv'),src=it.src,k=Math.min(1,1000/Math.max(src.width,src.height));cv.width=Math.round(src.width*k);cv.height=Math.round(src.height*k);
-  const x=ctx2(cv),bg=scaled(src,1000);
-  const draw=()=>{const b=it.box;x.drawImage(bg,0,0,cv.width,cv.height);x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.rect(0,0,cv.width,cv.height);x.rect(b.x*k,b.y*k,b.w*k,b.h*k);x.fill('evenodd');
-    x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(b.x*k,b.y*k,b.w*k,b.h*k);x.fillStyle='#fff';const hs=Math.max(10,cv.width*.025);
-    for(const[px,py]of[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]]){x.fillRect(px*k-hs/2,py*k-hs/2,hs,hs)}};
+  const x=ctx2(cv),bg=scaled(src,1000);let drag=null;
+  const handles=()=>{if(it.mode==='quad')return it.quad.map((p,i)=>({x:p[0],y:p[1],i}));if(it.mode==='ell'){const e=it.ell;return[{x:e.cx,y:e.cy-e.ry,i:'t'},{x:e.cx+e.rx,y:e.cy,i:'r'},{x:e.cx,y:e.cy+e.ry,i:'b'},{x:e.cx-e.rx,y:e.cy,i:'l'}]}
+    const b=it.box;return[{x:b.x,y:b.y,i:'tl'},{x:b.x+b.w,y:b.y,i:'tr'},{x:b.x+b.w,y:b.y+b.h,i:'br'},{x:b.x,y:b.y+b.h,i:'bl'}]};
+  const shape=()=>{x.beginPath();if(it.mode==='quad'){it.quad.forEach((p,i)=>i?x.lineTo(p[0]*k,p[1]*k):x.moveTo(p[0]*k,p[1]*k));x.closePath()}
+    else if(it.mode==='ell'){const e=it.ell;x.ellipse(e.cx*k,e.cy*k,Math.max(1,e.rx*k),Math.max(1,e.ry*k),0,0,Math.PI*2)}else{const b=it.box;x.rect(b.x*k,b.y*k,b.w*k,b.h*k)}};
+  const draw=()=>{x.drawImage(bg,0,0,cv.width,cv.height);x.save();x.beginPath();x.rect(0,0,cv.width,cv.height);shape();x.fillStyle='rgba(0,0,0,.5)';x.fill('evenodd');x.restore();
+    shape();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();const hs=Math.max(9,cv.width*.022);
+    handles().forEach((h,n)=>{x.beginPath();x.arc(h.x*k,h.y*k,hs,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#141414';x.stroke();if(it.mode==='quad'){x.fillStyle='#141414';x.font=`700 ${hs*1.1}px Vazirmatn,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n+1),h.x*k,h.y*k+1)}});
+    if(drag&&drag.h){const R=cv.width*.17,cx=drag.px*k>cv.width/2?R+10:cv.width-R-10,cy=R+10,Z=3,sR=R/Z/k;x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+      x.drawImage(src,drag.px-sR,drag.py-sR,sR*2,sR*2,cx-R,cy-R,R*2,R*2);x.restore();x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=3;x.strokeStyle='#fff';x.stroke();
+      x.beginPath();x.moveTo(cx-10,cy);x.lineTo(cx+10,cy);x.moveTo(cx,cy-10);x.lineTo(cx,cy+10);x.lineWidth=1.5;x.strokeStyle='#ff3b30';x.stroke()}};
   draw();
-  let drag=null;
-  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*cv.width/k,y:(e.clientY-r.top)/r.height*cv.height/k,tol:24/r.width*cv.width/k}};
-  cv.onpointerdown=e=>{const p=pos(e),b=it.box;cv.setPointerCapture(e.pointerId);
-    const near=(a,c)=>Math.abs(a-c)<p.tol*1.6;
-    const l=near(p.x,b.x),r=near(p.x,b.x+b.w),t=near(p.y,b.y),bo=near(p.y,b.y+b.h);
-    if(l||r||t||bo)drag={m:'r',l,r,t,b:bo,s:{...b},p};
-    else if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h)drag={m:'m',s:{...b},p};
-    else drag={m:'n',p};};
-  cv.onpointermove=e=>{if(!drag)return;const p=pos(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y,W=src.width,H=src.height,b=it.box,s=drag.s,mn=40;
-    if(drag.m==='m'){b.x=clamp(s.x+dx,0,W-s.w);b.y=clamp(s.y+dy,0,H-s.h)}
-    else if(drag.m==='n'){const x0=clamp(Math.min(drag.p.x,p.x),0,W),y0=clamp(Math.min(drag.p.y,p.y),0,H),x1=clamp(Math.max(drag.p.x,p.x),0,W),y1=clamp(Math.max(drag.p.y,p.y),0,H);if(x1-x0>mn&&y1-y0>mn){b.x=x0;b.y=y0;b.w=x1-x0;b.h=y1-y0}}
-    else{let x0=s.x,y0=s.y,x1=s.x+s.w,y1=s.y+s.h;if(drag.l)x0=clamp(s.x+dx,0,x1-mn);if(drag.r)x1=clamp(x1+dx,x0+mn,W);if(drag.t)y0=clamp(s.y+dy,0,y1-mn);if(drag.b)y1=clamp(y1+dy,y0+mn,H);b.x=x0;b.y=y0;b.w=x1-x0;b.h=y1-y0}
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*cv.width/k,y:(e.clientY-r.top)/r.height*cv.height/k,tol:30/r.width*cv.width/k}};
+  const W=src.width,H=src.height;
+  cv.onpointerdown=e=>{const p=pos(e);cv.setPointerCapture(e.pointerId);let best=null,bd=1e9;
+    for(const h of handles()){const dd=Math.hypot(h.x-p.x,h.y-p.y);if(dd<bd){bd=dd;best=h}}
+    if(best&&bd<p.tol*1.5)drag={h:best.i,p,px:best.x,py:best.y};else drag={h:null,p,s:JSON.parse(JSON.stringify({b:it.box,q:it.quad,e:it.ell}))};draw()};
+  cv.onpointermove=e=>{if(!drag)return;const p=pos(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y,mn=40;
+    if(drag.h!==null){drag.px=clamp(p.x,0,W);drag.py=clamp(p.y,0,H);
+      if(it.mode==='quad')it.quad[drag.h]=[drag.px,drag.py];
+      else if(it.mode==='ell'){const e=it.ell;if(drag.h==='t'||drag.h==='b')e.ry=Math.max(mn/2,Math.abs(drag.py-e.cy));else e.rx=Math.max(mn/2,Math.abs(drag.px-e.cx))}
+      else{const b=it.box;let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(drag.h.includes('l'))x0=Math.min(drag.px,x1-mn);if(drag.h.includes('r'))x1=Math.max(drag.px,x0+mn);if(drag.h.includes('t'))y0=Math.min(drag.py,y1-mn);if(drag.h.includes('b'))y1=Math.max(drag.py,y0+mn);it.box={x:x0,y:y0,w:x1-x0,h:y1-y0}}}
+    else{const s=drag.s;if(it.mode==='quad')it.quad=s.q.map(([a,b])=>[a+dx,b+dy]);else if(it.mode==='ell'){it.ell={...s.e,cx:clamp(s.e.cx+dx,0,W),cy:clamp(s.e.cy+dy,0,H)}}else it.box={...s.b,x:clamp(s.b.x+dx,0,W-s.b.w),y:clamp(s.b.y+dy,0,H-s.b.h)}}
     draw()};
-  cv.onpointerup=cv.onpointercancel=()=>{drag=null;it.box={x:Math.round(it.box.x),y:Math.round(it.box.y),w:Math.round(it.box.w),h:Math.round(it.box.h)}};
+  cv.onpointerup=cv.onpointercancel=()=>{drag=null;const b=it.box;it.box={x:Math.round(clamp(b.x,0,W)),y:Math.round(clamp(b.y,0,H)),w:Math.round(Math.min(b.w,W-b.x)),h:Math.round(Math.min(b.h,H-b.y))};draw()};
 }
 
 /* mask brush editor */
@@ -783,7 +933,7 @@ function maskEditor(it){
   const place=()=>{const r=vp.getBoundingClientRect();fit=Math.min(r.width/cv.width,r.height/cv.height);const s=fit*zoom;const w=cv.width*s,h=cv.height*s;panX=clamp(panX,Math.min(0,r.width-w),Math.max(0,r.width-w));panY=clamp(panY,Math.min(0,r.height-h),Math.max(0,r.height-h));if(zoom===1){panX=(r.width-w)/2;panY=(r.height-h)/2}cv.style.transform=`translate(${panX}px,${panY}px) scale(${s})`};
   redraw();requestAnimationFrame(place);
   const mx=ctx2(it.mask);
-  const push=()=>{it.undo.push(mx.getImageData(0,0,it.mask.width,it.mask.height));if(it.undo.length>4)it.undo.shift()};
+  const push=()=>{it.undo.push(mx.getImageData(0,0,it.mask.width,it.mask.height));if(it.undo.length>3)it.undo.shift()};
   const dab=(px,py)=>{const r=+$('#mSize').value/(fit*zoom)/dk/2*1.0,X=px/dk,Y=py/dk;const g=mx.createRadialGradient(X,Y,0,X,Y,r);
     if(mode==='erase'){mx.globalCompositeOperation='destination-out';g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.7,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)')}
     else{mx.globalCompositeOperation='source-over';g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.7,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)')}
@@ -804,12 +954,17 @@ function maskEditor(it){
 }
 
 /* ---------- outputs + export ---------- */
-const enc=(c,o)=>new Promise(r=>c.toBlob(r,FMT[o.fmt][0],o.fmt==='png'?undefined:o.q));
+const RES={std:0,'2k':2560,'4k':3840};
+function eff(o){ // size x resolution x file choice -> what is actually made
+  if(o.mode==='cut')return {w:0,h:0,fmt:'png',q:1,res:exp.res};
+  const t=RES[exp.res]||0,L=Math.max(o.w,o.h),k=t&&t>L?t/L:1,fmt=o.bg==='clear'?'png':exp.file==='png'?'png':o.fmt==='webp'&&exp.file==='jpg'?'webp':'jpg';
+  return {w:Math.round(o.w*k),h:Math.round(o.h*k),fmt,q:exp.file==='jpgmax'?1:.95,res:exp.res}}
+const enc=(c,e)=>new Promise(r=>c.toBlob(r,FMT[e.fmt][0],e.fmt==='png'?undefined:e.q));
 const slug=s=>String(s).replace(/[^a-z0-9-]/gi,'').slice(0,24)||'out';
-const outLabel=o=>o.mode==='cut'?`اندازه‌ی واقعی · ${FMT[o.fmt][2]} شفاف`:`${o.w}×${o.h} · ${FMT[o.fmt][2]}${o.bg==='clear'?' شفاف':''}${o.fmt!=='png'?' · کیفیت '+Math.round(o.q*100):''}`;
+const outLabel=o=>{const e=eff(o);return o.mode==='cut'?`اندازه‌ی واقعی · PNG شفاف`:`${e.w}×${e.h} · ${FMT[e.fmt][2]}${o.bg==='clear'?' شفاف':''}`};
 function upscale(it,o){ // >1 means output enlarges the original photo's pixels
-  if(o.mode==='cut')return it.crop.width/it.box.w>.999?1:it.crop.width/it.box.w;
-  const L=layout(it,o.w,o.h);return L.sc*(it.crop.width/it.box.w)}
+  if(o.mode==='cut')return 1;
+  const e=eff(o),L=layout(it,e.w,e.h);return L.sc*(it.crop.width/it.box.w)/(it.enh||1)}
 function pvBar(){const fr=outputs.filter(o=>o.mode==='frame'&&o.on);if(!S.pvT||!fr.find(o=>o.id===S.pvT))S.pvT=(fr[0]||{}).id;if(fr.length<2)return'';
   return `<div class="pvbar">${fr.map(o=>{const k=14/Math.max(o.w,o.h);return `<button data-pvt="${esc(o.id)}" class="${S.pvT===o.id?'on':''}"><i style="width:${Math.round(o.w*k)}px;height:${Math.round(o.h*k)}px"></i>${esc(o.name)}</button>`}).join('')}</div>`}
 function outSheet(it,forExport){
@@ -819,9 +974,14 @@ function outSheet(it,forExport){
   const n=outputs.filter(o=>o.on).length;
   sheet(`<h3>${forExport?'کدام اندازه‌ها ساخته شود؟':'اندازه‌ها و فرمت‌های خروجی'}</h3>
    <p class="lead2">هر اندازه جداگانه و مستقیم از عکس اصلی ساخته می‌شود، نه با کوچک و بزرگ کردن یک عکس دیگر. PNG هیچ افتی ندارد.</p>
+   <div class="panel" style="margin:4px 0 10px"><div class="field"><span>وضوح</span>${seg('xRes',[['std','معمولی'],['2k','2K'],['4k','4K']],exp.res)}</div>
+   <div class="field"><span>فایل</span>${seg('xFile',[['jpg','JPG'],['jpgmax','JPG حداکثر'],['png','PNG بدون افت']],exp.file)}</div>
+   <div class="sub">${exp.res==='std'?'هر اندازه دقیقاً با ابعاد خودش ساخته می‌شود.':exp.res==='2k'?'ضلع بزرگ هر اندازه ۲۵۶۰ پیکسل می‌شود.':'ضلع بزرگ هر اندازه ۳۸۴۰ پیکسل (4K) می‌شود.'} ${exp.file==='png'?'PNG هیچ افتی ندارد؛ حجم فایل‌ها بیشتر است.':exp.file==='jpgmax'?'JPG با بالاترین کیفیت ممکن.':'JPG با کیفیت ۹۵؛ با چشم از اصل قابل تشخیص نیست.'}</div></div>
    ${rows}
+   <p class="sub" style="margin:6px 4px">نارنجی یعنی محصول بزرگ‌تر از پیکسل‌های واقعی عکس می‌شود؛ برای کیفیت واقعی در آن اندازه، عکس اصلی دوربین را بده یا «بهتر کردن کیفیت» را بزن.</p>
    <div class="row" style="margin:12px 4px 4px"><button class="btn sm soft" id="oAdd">${ic('plus')}اندازه‌ی جدید</button></div>
    ${forExport?`<div class="row" style="margin-top:12px"><button class="btn pri" id="oGo" style="flex:1" ${n?'':'disabled'}>${ic('down')}ساخت ${n} فایل</button></div>`:''}`);
+  $('#sheetBox').querySelectorAll('[data-sel]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(g.dataset.sel==='xRes')exp.res=b.dataset.v;else exp.file=b.dataset.v;await savePresets();outSheet(it,forExport)}));
   $('#sheetBox').querySelectorAll('[data-on]').forEach(c=>c.onchange=async()=>{outputs[+c.dataset.on].on=c.checked;await savePresets();outSheet(it,forExport);if(S.view==='ed')refreshPvBar()});
   $('#sheetBox').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>outForm(it,+b.dataset.ed,forExport));
   $('#oAdd').onclick=()=>outForm(it,-1,forExport);
@@ -835,10 +995,8 @@ function outForm(it,i,forExport){
     <div class="field"><span>نام</span><input type="text" id="fN" value="${esc(o.name)}" style="flex:1"></div>
     <div class="field"><span>نوع</span>${seg('fM',[['frame','قاب کامل'],['cut','فقط محصول']],o.mode)}</div>
     ${o.mode==='frame'?`<div class="field"><span>پهنا × ارتفاع</span><div class="two" style="flex:1"><input type="number" id="fW" value="${o.w}" min="100" max="6000" inputmode="numeric"><span>×</span><input type="number" id="fH" value="${o.h}" min="100" max="6000" inputmode="numeric"></div></div>`:''}
-    <div class="field"><span>فرمت</span>${seg('fF',fmts.map(f=>[f,FMT[f][2]]),o.fmt)}</div>
-    ${o.fmt!=='png'?`<div class="sl"><label for="fQ">کیفیت</label><input type="range" id="fQ" min=".8" max="1" step=".01" value="${o.q}" style="--p:${pct(o.q,.8,1)}"><output id="fQo">${Math.round(o.q*100)}</output></div>`:''}
-    ${o.mode==='frame'&&o.fmt!=='jpg'?`<div class="field"><span>پس‌زمینه</span>${seg('fB',[['keep','رنگ پس‌زمینه'],['clear','شفاف']],o.bg)}</div>`:''}
-    <p class="sub">${o.fmt==='png'?'PNG بدون هیچ افتی ذخیره می‌شود؛ حجمش بیشتر است.':o.fmt==='jpg'?'JPG با کیفیت ۹۵ به بالا با چشم از اصل قابل تشخیص نیست و حجمش کم است. برای شفافیت PNG را انتخاب کن.':'WebP حجم کمتری دارد و برای سایت مناسب است.'}</p>
+    ${o.mode==='frame'?`<div class="field"><span>پس‌زمینه</span>${seg('fB',[['keep','رنگ پس‌زمینه'],['clear','شفاف']],o.bg)}</div>`:''}
+    <p class="sub">فرمت فایل و کیفیت (JPG / PNG، 2K / 4K) را موقع ساخت، بالای همین لیست انتخاب می‌کنی. پس‌زمینه‌ی شفاف همیشه PNG ذخیره می‌شود.</p>
     <div class="row" style="margin-top:8px"><button class="btn pri" id="fS" style="flex:1">ذخیره</button>${i>=0&&!DEF_OUT.find(d=>d.id===o.id)?`<button class="btn soft" id="fD">${ic('trash')}حذف</button>`:''}<button class="btn soft" id="fC">برگشت</button></div></div>`);
     const sync=()=>{o.name=$('#fN').value.trim()||o.name;const w=$('#fW'),h=$('#fH');if(w)o.w=clamp(Math.round(+w.value||o.w),100,6000);if(h)o.h=clamp(Math.round(+h.value||o.h),100,6000)};
     $('#sheetBox').querySelectorAll('[data-sel]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{sync();const k=g.dataset.sel,v=b.dataset.v;if(k==='fM'){o.mode=v;if(v==='cut'){o.bg='clear';if(o.fmt==='jpg')o.fmt='png'}}if(k==='fF'){o.fmt=v;if(v==='jpg')o.bg='keep';if(v==='png')o.q=1;else if(o.q>.99)o.q=.95}if(k==='fB')o.bg=v;draw()}));
@@ -851,8 +1009,9 @@ function outForm(it,i,forExport){
 async function renderOut(it,list){
   const outs=[];
   for(const o of (list||outputs.filter(q=>q.on))){
-    const c=o.mode==='cut'?composeCut(it):compose(it,o.w,o.h,'hq',o.bg==='clear');
-    outs.push({c,o,n:`aassttiinn-${it.pid}-${it.id}-${slug(o.id)}.${FMT[o.fmt][1]}`});await nextFrame();
+    const e=eff(o),c=o.mode==='cut'?composeCut(it):compose(it,e.w,e.h,'hq',o.bg==='clear');
+    const b=await enc(c,e);const cw=c.width,ch=c.height;c.width=c.height=0;
+    outs.push({o,e,b,cw,ch,n:`aassttiinn-${it.pid}-${it.id}-${slug(o.id)}${e.res!=='std'&&o.mode!=='cut'?'-'+e.res:''}.${FMT[e.fmt][1]}`});await nextFrame();
   }
   return outs;
 }
@@ -860,10 +1019,10 @@ let curOuts=null,curIt=null,curZip='aassttiinn.zip';
 async function exportItem(it){
   if(!outputs.some(o=>o.on)){toast('اول حداقل یک اندازه را روشن کن.');return outSheet(it,true)}
   toast('در حال ساخت با کیفیت کامل…',30000);await nextFrame();
-  try{const outs=await renderOut(it);for(const o of outs){o.b=await enc(o.c,o.o);o.c=null}curOuts=outs;curIt=it;curZip=`aassttiinn-${it.pid}-${it.id}.zip`;
+  try{const outs=await renderOut(it);curOuts=outs;curIt=it;curZip=`aassttiinn-${it.pid}-${it.id}.zip`;
     it.outUrl=URL.createObjectURL(outs[0].b);
     const g=$('#resGrid');g.classList.toggle('many',outs.length>1);
-    g.innerHTML=outs.map((o,k)=>`<figure><img src="${k?URL.createObjectURL(o.b):it.outUrl}" alt="${esc(o.o.name)}"><figcaption>${esc(o.o.name)} · ${esc(o.o.mode==='cut'?'PNG':(o.o.w+'×'+o.o.h+' '+FMT[o.o.fmt][2]))} · ${(o.b.size/1048576).toFixed(1)}MB</figcaption></figure>`).join('');
+    g.innerHTML=outs.map((o,k)=>`<figure><img src="${k?URL.createObjectURL(o.b):it.outUrl}" alt="${esc(o.o.name)}"><figcaption>${esc(o.o.name)} · ${esc(o.cw+'×'+o.ch+' '+FMT[o.e.fmt][2])} · ${(o.b.size/1048576).toFixed(1)}MB</figcaption></figure>`).join('');
     $('#resSave').textContent=saveLabel(outs);
     $('#toast').classList.remove('on');$('#resOv').classList.add('on')}
   catch(e){console.error(e);toast('ساخت عکس نشد؛ دوباره امتحان کن.')}
@@ -894,7 +1053,7 @@ function zip(files){const parts=[],cen=[];let off=0;const enc=new TextEncoder();
 async function saveAll(){
   const its=S.items.filter(i=>i.pid===S.cat&&i.mask);if(!its.length)return;
   if(!outputs.some(o=>o.on)){toast('در تنظیمات، حداقل یک اندازه‌ی خروجی را روشن کن.');return}
-  const all=[];for(let i=0;i<its.length;i++){toast(`ساخت عکس ${i+1} از ${its.length}…`,60000);await nextFrame();for(const o of await renderOut(its[i])){o.b=await enc(o.c,o.o);o.c=null;all.push(o)}}
+  const all=[];for(let i=0;i<its.length;i++){toast(`ساخت عکس ${i+1} از ${its.length}…`,60000);await nextFrame();for(const o of await renderOut(its[i]))all.push(o)}
   curOuts=all;curIt=its[0];curZip=`aassttiinn-${S.cat}.zip`;const g=$('#resGrid');g.classList.add('many');
   g.innerHTML=all.map(o=>`<figure><img src="${URL.createObjectURL(o.b)}" alt=""><figcaption>${esc(o.o.name)}</figcaption></figure>`).join('');
   $('#resSave').textContent=saveLabel(all);$('#toast').classList.remove('on');$('#resOv').classList.add('on');
@@ -925,7 +1084,7 @@ function vSettings(){
 /* ---------- nav ---------- */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 render();
-window.__app={renderOut,enc,outputs:()=>outputs,S,P,compose,segAI,segSimple,makeCrop,getModel,render,stroke:(it,pts,r,keep)=>{const k=it.crop.width/it.box.w,mx=ctx2(it.mask);mx.globalCompositeOperation=keep?'source-over':'destination-out';mx.strokeStyle='#fff';mx.lineCap=mx.lineJoin='round';mx.lineWidth=r*2*k;mx.beginPath();pts.forEach(([x,y],i)=>{const X=(x-it.box.x)*k,Y=(y-it.box.y)*k;i?mx.lineTo(X,Y):mx.moveTo(X,Y)});mx.stroke();mx.globalCompositeOperation='source-over';it.ver++;it._cut={}}};
+window.__app={upscaleCanvas,getUp,renderOut,enc,outputs:()=>outputs,S,P,compose,segAI,segSimple,makeCrop,getModel,render,stroke:(it,pts,r,keep)=>{const k=it.crop.width/it.box.w,mx=ctx2(it.mask);mx.globalCompositeOperation=keep?'source-over':'destination-out';mx.strokeStyle='#fff';mx.lineCap=mx.lineJoin='round';mx.lineWidth=r*2*k;mx.beginPath();pts.forEach(([x,y],i)=>{const X=(x-it.box.x)*k,Y=(y-it.box.y)*k;i?mx.lineTo(X,Y):mx.moveTo(X,Y)});mx.stroke();mx.globalCompositeOperation='source-over';it.ver++;it._cut={}}};
 }
 </script>
 </body>
